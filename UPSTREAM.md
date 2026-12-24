@@ -47,6 +47,8 @@ Keep this list current. During a sync these are the places where conflicts can a
 
   Conflicts if upstream edits the same lines; take the upstream version and re-apply these
   modifications.
+- `.github/workflows/build.yml` — the `integration-test` job runs on pushes to `main` instead of
+  upstream's `master`. Conflicts if upstream edits that job's condition; keep `main`.
 - `.dockerignore` — also excludes `/sonarqube-lib/`, nested `node_modules/`, yarn caches, and the
   webapp build output, from the original head of
   mc1arke/sonarqube-community-branch-plugin#1298. Upstream did not keep these lines. Conflicts if

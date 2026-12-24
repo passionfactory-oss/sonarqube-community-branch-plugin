@@ -109,10 +109,10 @@ jobs:
           path: sonarqube-webapp.zip
 
   integration-test:
-    # Covers changes pushed straight to master, which skip the pull request run,
+    # Covers changes pushed straight to main, which skip the pull request run,
     # and gates every release on a passing integration test.
     needs: prep
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || needs.prep.outputs.release == 'true')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || needs.prep.outputs.release == 'true')
     uses: ./.github/workflows/integration-test.yml
 
   release:

@@ -92,11 +92,13 @@ The `commit-msg` hook checks the commit message format.
   image, then runs real main, branch, and pull request analyses and waits for each Compute
   Engine task. It then checks pull request decoration against a mock of every supported ALM
   and opens the webapp addons in a browser. Run it with `bash scripts/integration-test.sh`; it
-  needs Docker Compose, curl, OpenSSL, Python 3, a free host port 9000, and Node.js with
-  Playwright on `NODE_PATH` for the browser check. Set `INTEGRATION_ALM=false` or
-  `INTEGRATION_UI=false` to skip a suite. Stop any stack that uses port 9000 first.
+  needs Docker Compose, curl, OpenSSL, Python 3, and a free host port 9000. The browser check
+  also needs Node.js with Playwright on `NODE_PATH` and its Chromium browser
+  (`playwright install chromium`). Set `INTEGRATION_ALM=false` or `INTEGRATION_UI=false` to
+  skip a suite. Stop any stack that uses port 9000 first.
 - The `integration-test` workflow runs it on pull requests that change the plugin, webapp,
-  Docker, or build files, on manual dispatch, and before a release (called from `build.yml`).
+  Docker, or build files, and on manual dispatch. `build.yml` also calls it on pushes to `main`
+  and before a release.
 
 ## Commit guidelines
 
