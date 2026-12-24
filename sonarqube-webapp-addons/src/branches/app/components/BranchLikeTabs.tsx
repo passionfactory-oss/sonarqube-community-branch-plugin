@@ -20,7 +20,8 @@
 
 import { IconGitBranch, IconPullrequest } from '@sonarsource/echoes-react';
 import { useState } from 'react';
-import { ToggleButton, getTabId, getTabPanelId } from '~design-system';
+import { ToggleButton } from '~design-system';
+import { getTabId, getTabPanelId } from '~shared/helpers/tabs';
 import { PullRequest } from '~shared/types/branch-like';
 import { sortBranches, sortPullRequests } from '~sq-server-commons/helpers/branch-like';
 import { translate } from '~sq-server-commons/helpers/l10n';
@@ -54,7 +55,7 @@ const TABS = [
     label: (
       <>
         <IconGitBranch />
-        <span className="sw-ml-2">{translate('project_branch_pull_request.tabs.branches')}</span>
+        <span className="sw:ml-2">{translate('project_branch_pull_request.tabs.branches')}</span>
       </>
     ),
   },
@@ -64,7 +65,7 @@ const TABS = [
     label: (
       <>
         <IconPullrequest />
-        <span className="sw-ml-2">
+        <span className="sw:ml-2">
           {translate('project_branch_pull_request.tabs.pull_requests')}
         </span>
       </>

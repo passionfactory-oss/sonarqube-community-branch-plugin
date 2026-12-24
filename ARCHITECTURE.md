@@ -172,17 +172,18 @@ decorations elsewhere when the ALM cannot reach the server.
 
 TypeScript library `sq-server-addons` that re-implements frontend features removed from the
 SonarQube Community Build webapp, mostly refactored from `SonarSource/sonarqube-webapp`
-2025.1. `setup.sh` symlinks it into the `sonarqube-webapp` submodule as `libs/sq-server-addons`
-for local builds. The `Dockerfile` copies it in instead, and CI builds the webapp with
-`yarn nx run sq-server:build` and publishes it as `sonarqube-webapp.zip`.
+2025.1. `setup.sh` symlinks it into the `sonarqube-webapp` submodule as `libs/sq-server-addons`.
+Local builds, the `Dockerfile`, and CI all run it before `yarn nx run sq-server:build`. CI
+publishes the result as `sonarqube-webapp.zip`.
 
 ### Tests (`src/test/java/`)
 
 The test tree mirrors the main package tree. Tests use JUnit Jupiter, Mockito, and AssertJ. ALM
 decorator integration tests (GitLab, Azure DevOps) stub the provider's HTTP API with WireMock and
 fail on unmatched requests. `build.gradle` puts the extracted SonarQube libraries on the test
-classpath, then prepends the `github-api-unbridged` jar from `testRuntimeClasspath`, because
-`sonar-application` bundles the bridged GitHub API classes that Mockito cannot stub.
+classpath, then prepends the `github-api-unbridged` jar from the `githubApiUnbridged`
+configuration, because `sonar-application` bundles the bridged GitHub API classes that Mockito
+cannot stub.
 
 ## Architecture invariants
 
@@ -199,7 +200,7 @@ a build to work on another SonarQube version, and do not use the manifest's `Son
 
 **SonarQube classes are never bundled.** SonarQube libraries are `compileOnly` and
 `testImplementation`. The shadow JAR contains only the plugin and its own libraries (Javassist,
-OkHttp logging, Jackson JSR-310), so at runtime every `org.sonar.*` class comes from the server.
+OkHttp logging), so at runtime every `org.sonar.*` class comes from the server.
 
 **No storage of its own.** The plugin adds no database tables, migrations, or files. Branches,
 pull requests, ALM bindings, and decoration URLs are written through SonarQube's DAOs and settings.

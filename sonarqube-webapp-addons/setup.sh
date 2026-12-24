@@ -3,17 +3,13 @@
 set -Eeuo pipefail
 
 CURRENT_DIR=$(pwd)
-WEBAPP_DIR=${1:-"${CURRENT_DIR}/sonarqube-webapp"}
-ADDONS_DIR=${2:-"${CURRENT_DIR}/sonarqube-webapp-addons"}
-ADDONS_DIR=$(cd "${ADDONS_DIR}" && pwd)
 
 function override_vite_config() {
-    if [[ -f ./vite.config.src.ts ]]; then
-        echo "vite.config.src.ts exists, skipping override"
-        return
+    if [[ ! -f ./vite.config.src.ts ]]; then
+        echo "Moving vite.config.base.ts to vite.config.src.ts"
+        mv ./vite.config.base.ts ./vite.config.src.ts
     fi
     echo "Overriding config vite.config.base.ts"
-    mv ./vite.config.base.ts ./vite.config.src.ts
     cat <<EOF >vite.config.base.ts
 import { resolve } from 'node:path';
 import { baseViteConfig as config } from './vite.config.src';
@@ -34,10 +30,10 @@ EOF
 }
 
 function main() {
-    cd "${WEBAPP_DIR}"
+    cd ./sonarqube-webapp
     echo "Creating symlink for sonarqube-webapp/libs/sq-server-addons"
     rm -rf ./libs/sq-server-addons
-    ln -s "${ADDONS_DIR}" ./libs/sq-server-addons
+    ln -s "${CURRENT_DIR}/sonarqube-webapp-addons" ./libs/sq-server-addons
     override_vite_config
 }
 

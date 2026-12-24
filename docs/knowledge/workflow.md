@@ -53,7 +53,7 @@ Before marking any task complete:
 
 ```bash
 git submodule update --init --recursive   # sonarqube-webapp UI sources
-mise install                              # Zulu JDK 21, Node 22, pkl, hk; installs the commit-msg hook
+mise install                              # Zulu JDK 21, Node 24, pkl, hk; installs the commit-msg hook
 ```
 
 ### Daily development
@@ -90,11 +90,13 @@ The `commit-msg` hook checks the commit message format.
 
 - `scripts/integration-test.sh` builds the candidate plugin and webapp into the SonarQube Docker
   image, then runs real main, branch, and pull request analyses and waits for each Compute
-  Engine task. Run it with `bash scripts/integration-test.sh`; it needs Docker Compose, curl,
-  Python 3, and a free host port 9000. Stop any stack started from `docker-compose.yml` first:
-  its fixed container names (`sonarqube`, `postgres`) make the test stack fail to start.
-- The `integration-test-poc` workflow runs it on pull requests that change the plugin, webapp,
-  Docker, or build files, and on manual dispatch.
+  Engine task. It then checks pull request decoration against a mock of every supported ALM
+  and opens the webapp addons in a browser. Run it with `bash scripts/integration-test.sh`; it
+  needs Docker Compose, curl, OpenSSL, Python 3, a free host port 9000, and Node.js with
+  Playwright on `NODE_PATH` for the browser check. Set `INTEGRATION_ALM=false` or
+  `INTEGRATION_UI=false` to skip a suite. Stop any stack that uses port 9000 first.
+- The `integration-test` workflow runs it on pull requests that change the plugin, webapp,
+  Docker, or build files, on manual dispatch, and before a release (called from `build.yml`).
 
 ## Commit guidelines
 

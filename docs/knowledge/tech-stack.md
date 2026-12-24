@@ -20,7 +20,7 @@
 
 ## UI
 
-- `sonarqube-webapp`: git submodule of SonarSource's webapp (TypeScript, Nx, yarn, Node 22).
+- `sonarqube-webapp`: git submodule of SonarSource's webapp (TypeScript, Nx, yarn, Node 24).
 - `sonarqube-webapp-addons`: the plugin's UI additions, linked into the webapp by `setup.sh`.
 
 ## Packaging and release

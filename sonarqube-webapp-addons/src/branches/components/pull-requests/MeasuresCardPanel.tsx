@@ -41,11 +41,9 @@ import { DEFAULT_ISSUES_QUERY } from '~sq-server-commons/components/shared/utils
 import { findMeasure } from '~sq-server-commons/helpers/measures';
 import { getComponentDrilldownUrl } from '~sq-server-commons/helpers/urls';
 import { getBranchLikeQuery } from '~shared/helpers/branch-like';
-import { formatMeasure } from '~sq-server-commons/sonar-aligned/helpers/measures';
-import {
-  getComponentIssuesUrl,
-  getComponentSecurityHotspotsUrl,
-} from '~sq-server-commons/sonar-aligned/helpers/urls';
+import { formatMeasure } from '~adapters/helpers/measures';
+import { getComponentIssuesUrl } from '~shared/helpers/urls';
+import { getComponentSecurityHotspotsUrl } from '~sq-server-commons/helpers/hotspots';
 import { QualityGateStatusConditionEnhanced } from '~sq-server-commons/types/quality-gates';
 import { Component, QualityGate } from '~sq-server-commons/types/types';
 import { MeasureEnhanced } from '~shared/types/measures';
@@ -103,15 +101,15 @@ export default function MeasuresCardPanel(props: React.PropsWithChildren<Props>)
   const totalFailedConditions = conditions.filter((condition) => condition.level === QGStatusEnum.ERROR);
 
   return (
-    <Card className="sw-py-8 sw-px-6">
+    <Card className="sw:py-8 sw:px-6">
       <GridContainer
-        className={classNames('sw-relative sw-overflow-hidden js-summary', {
-          'sw-grid-cols-3': totalFailedConditions.length === 0,
-          'sw-grid-cols-4': totalFailedConditions.length > 0,
+        className={classNames('sw:relative sw:overflow-hidden js-summary', {
+          'sw:grid-cols-3': totalFailedConditions.length === 0,
+          'sw:grid-cols-4': totalFailedConditions.length > 0,
         })}
       >
         {totalFailedConditions.length > 0 && (
-          <StyledConditionsCard className="sw-row-span-3">
+          <StyledConditionsCard className="sw:row-span-3">
             <FailedConditions
               qualityGate={qualityGate}
               branchLike={pullRequest}
@@ -154,11 +152,7 @@ export default function MeasuresCardPanel(props: React.PropsWithChildren<Props>)
             url={acceptedUrl}
             icon={
               acceptedCount !== undefined && (
-                <SnoozeCircleIcon
-                  color={
-                    acceptedCount === '0' ? 'overviewCardDefaultIcon' : 'overviewCardWarningIcon'
-                  }
-                />
+                <SnoozeCircleIcon disabled={acceptedCount === '0'} />
               )
             }
             footer={
@@ -175,7 +169,7 @@ export default function MeasuresCardPanel(props: React.PropsWithChildren<Props>)
                 {intl.formatMessage({ id: 'overview.pull_request.fixed_issues' })}
                 <Tooltip
                   content={
-                    <div className="sw-flex sw-flex-col sw-gap-4">
+                    <div className="sw:flex sw:flex-col sw:gap-4">
                       <span>
                         {intl.formatMessage({
                           id: 'overview.pull_request.fixed_issues.disclaimer',
@@ -190,7 +184,7 @@ export default function MeasuresCardPanel(props: React.PropsWithChildren<Props>)
                   }
                   side={TooltipSide.Top}
                 >
-                  <span className="sw-typo-default sw-cursor-default">
+                  <span className="sw:typo-default sw:cursor-default">
                     <IconQuestionMark color="echoes-color-icon-subtle" />
                   </span>
                 </Tooltip>

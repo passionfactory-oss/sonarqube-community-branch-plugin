@@ -4,7 +4,7 @@ min_version = "2026.6.3"
 
 [tools]
 java = "zulu-21"
-node = "22"
+node = "24"
 pkl = "latest"
 "aqua:jdx/hk" = "2.0.1"
 
