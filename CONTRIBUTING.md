@@ -27,10 +27,10 @@ sync, so keep fork-only changes in new files where possible and record them in
 git clone https://github.com/passionfactory-oss/sonarqube-community-branch-plugin.git
 cd sonarqube-community-branch-plugin
 git submodule update --init --recursive   # the sonarqube-webapp UI sources
-mise install                              # pinned JDK (Zulu 21), Node 22, and git hooks
+mise install                              # pinned JDK (Zulu 21), Node 24, and git hooks
 ```
 
-Without mise, install JDK 21 and Node 22 yourself. To build a SonarQube container with
+Without mise, install JDK 21 and Node 24 yourself. To build a SonarQube container with
 the plugin instead, see "Building the plugin from source" in [README.md](./README.md).
 
 ## Build and test

@@ -23,7 +23,7 @@ import { PullRequest } from '~shared/types/branch-like';
 import { MetricKey, MetricType } from '~shared/types/metrics';
 import { getLeakValue } from '~sq-server-commons/components/measure/utils';
 import { findMeasure } from '~sq-server-commons/helpers/measures';
-import { formatMeasure } from '~sq-server-commons/sonar-aligned/helpers/measures';
+import { formatMeasure } from '~adapters/helpers/measures';
 import { MeasureEnhanced } from '~shared/types/measures';
 import CurrentBranchLikeMergeInformation from '../branch-like/CurrentBranchLikeMergeInformation';
 
@@ -37,7 +37,7 @@ export default function PullRequestMetaTopBar({ pullRequest, measures }: Readonl
 
   const leftSection = (
     <div>
-      <strong className="sw-typo-semibold sw-mr-1">
+      <strong className="sw:typo-semibold sw:mr-1">
         {formatMeasure(
           getLeakValue(findMeasure(measures, MetricKey.new_lines)),
           MetricType.ShortInteger,
@@ -47,13 +47,13 @@ export default function PullRequestMetaTopBar({ pullRequest, measures }: Readonl
     </div>
   );
   const rightSection = (
-    <div className="sw-flex sw-items-center sw-gap-2">
+    <div className="sw:flex sw:items-center sw:gap-2">
       <CurrentBranchLikeMergeInformation pullRequest={pullRequest} />
     </div>
   );
 
   return (
-    <div className="sw-flex sw-justify-between sw-whitespace-nowrap sw-typo-default">
+    <div className="sw:flex sw:justify-between sw:whitespace-nowrap sw:typo-default">
       {leftSection}
       {rightSection}
     </div>

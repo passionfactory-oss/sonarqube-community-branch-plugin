@@ -18,12 +18,12 @@
  */
 package com.github.mc1arke.sonarqube.plugin.almclient.bitbucket;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.mc1arke.sonarqube.plugin.almclient.bitbucket.model.AnnotationUploadLimit;
 import com.github.mc1arke.sonarqube.plugin.almclient.bitbucket.model.BuildStatus;
 import com.github.mc1arke.sonarqube.plugin.almclient.bitbucket.model.CodeInsightsAnnotation;
 import com.github.mc1arke.sonarqube.plugin.almclient.bitbucket.model.CodeInsightsReport;
 import com.github.mc1arke.sonarqube.plugin.almclient.bitbucket.model.DataValue;
+import com.github.mc1arke.sonarqube.plugin.almclient.bitbucket.model.Link;
 import com.github.mc1arke.sonarqube.plugin.almclient.bitbucket.model.ReportData;
 import com.github.mc1arke.sonarqube.plugin.almclient.bitbucket.model.ReportStatus;
 import com.github.mc1arke.sonarqube.plugin.almclient.bitbucket.model.Repository;
@@ -41,6 +41,8 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -60,12 +62,12 @@ class BitbucketServerClient implements BitbucketClient {
     private static final String NO_CHECK_HEADER_VALUE = "no-check";
 
     private final BitbucketServerConfiguration config;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
     private final OkHttpClient okHttpClient;
 
-    BitbucketServerClient(BitbucketServerConfiguration config, ObjectMapper objectMapper, OkHttpClient okHttpClient) {
+    BitbucketServerClient(BitbucketServerConfiguration config, JsonMapper jsonMapper, OkHttpClient okHttpClient) {
         this.config = config;
-        this.objectMapper = objectMapper;
+        this.jsonMapper = jsonMapper;
         this.okHttpClient = okHttpClient;
     }
 
@@ -114,7 +116,7 @@ class BitbucketServerClient implements BitbucketClient {
         Set<Annotation> annotationSet = annotations.stream().map(Annotation.class::cast).collect(Collectors.toSet());
         CreateAnnotationsRequest request = new CreateAnnotationsRequest(annotationSet);
         Request req = new Request.Builder()
-                .post(RequestBody.create(objectMapper.writeValueAsString(request), APPLICATION_JSON_MEDIA_TYPE))
+                .post(RequestBody.create(jsonMapper.writeValueAsString(request), APPLICATION_JSON_MEDIA_TYPE))
                 .url(format("%s/rest/insights/1.0/projects/%s/repos/%s/commits/%s/reports/%s/annotations", config.getUrl(), config.getProject(), config.getRepository(), commit, reportKey))
                 .build();
         try (Response response = okHttpClient.newCall(req).execute()) {
@@ -124,12 +126,12 @@ class BitbucketServerClient implements BitbucketClient {
 
     @Override
     public DataValue createLinkDataValue(String dashboardUrl) {
-        return new DataValue.Link(LINK_TEXT, dashboardUrl);
+        return new Link(LINK_TEXT, dashboardUrl);
     }
 
     @Override
     public void uploadReport(String commit, CodeInsightsReport codeInsightReport, String reportKey) throws IOException {
-        String body = objectMapper.writeValueAsString(codeInsightReport);
+        String body = jsonMapper.writeValueAsString(codeInsightReport);
         Request req = new Request.Builder()
                 .put(RequestBody.create(body, APPLICATION_JSON_MEDIA_TYPE))
                 .url(format("%s/rest/insights/1.0/projects/%s/repos/%s/commits/%s/reports/%s", config.getUrl(), config.getProject(), config.getRepository(), commit, reportKey))
@@ -155,7 +157,7 @@ class BitbucketServerClient implements BitbucketClient {
                         .addArgument(ServerProperties.CODE_INSIGHT_VERSION)
                         .log();
             }
-        } catch (IOException e) {
+        } catch (IOException | JacksonException e) {
             LOGGER.error("Could not determine Bitbucket Server version", e);
             return false;
         }
@@ -178,8 +180,7 @@ class BitbucketServerClient implements BitbucketClient {
             validate(response);
 
             try (ResponseBody responseBody = response.body()) {
-                return objectMapper.reader().forType(Repository.class)
-                        .readValue(responseBody.string());
+                return readResponse(responseBody, Repository.class);
             }
         }
     }
@@ -187,7 +188,7 @@ class BitbucketServerClient implements BitbucketClient {
     @Override
     public void submitBuildStatus(String commitSha, BuildStatus buildStatus) throws IOException {
         Request req = new Request.Builder()
-                .post(RequestBody.create(objectMapper.writeValueAsString(buildStatus), APPLICATION_JSON_MEDIA_TYPE))
+                .post(RequestBody.create(jsonMapper.writeValueAsString(buildStatus), APPLICATION_JSON_MEDIA_TYPE))
                 .url(format("%s/rest/api/1.0/projects/%s/repos/%s/commits/%s/builds", config.getUrl(), config.getProject(), config.getRepository(), commitSha))
                 .build();
 
@@ -214,19 +215,25 @@ class BitbucketServerClient implements BitbucketClient {
             validate(response);
 
             try (ResponseBody responseBody = response.body()) {
-                return objectMapper.reader().forType(ServerProperties.class)
-                        .readValue(responseBody.string());
+                return readResponse(responseBody, ServerProperties.class);
             }
         }
     }
 
     void validate(Response response) throws IOException {
         if (!response.isSuccessful()) {
+            LOGGER.warn("Bitbucket Server returned HTTP {}", response.code());
             try (ResponseBody responseBody = response.body()) {
-                ErrorResponse errors = objectMapper.reader().forType(ErrorResponse.class)
-                        .readValue(responseBody.string());
-                throw new BitbucketException(response.code(), errors);
+                throw new BitbucketException(response.code(), readResponse(responseBody, ErrorResponse.class));
             }
+        }
+    }
+
+    private <T> T readResponse(ResponseBody responseBody, Class<T> type) throws IOException {
+        try {
+            return jsonMapper.reader().forType(type).readValue(responseBody.string());
+        } catch (JacksonException ex) {
+            throw new IOException(format("Could not parse Bitbucket Server response as %s", type.getSimpleName()), ex);
         }
     }
 }

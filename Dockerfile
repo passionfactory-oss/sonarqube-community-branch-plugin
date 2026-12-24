@@ -1,7 +1,7 @@
 ARG SONARQUBE_VERSION="community"
 ARG WORKDIR="/home/build/project"
 
-FROM gradle:8.9-jdk21-jammy AS builder
+FROM gradle:9.9.4-jdk21-jammy AS builder
 ARG WORKDIR
 
 COPY . ${WORKDIR}
@@ -9,16 +9,17 @@ WORKDIR ${WORKDIR}
 RUN gradle build -x test
 
 
-FROM node:22.16-alpine AS webapp-builder
+FROM node:24.22.3-alpine AS webapp-builder
+ARG WORKDIR
 
-COPY ./sonarqube-webapp /home/build/sonarqube-webapp
-COPY ./sonarqube-webapp-addons /home/build/sonarqube-webapp-addons
+COPY ./sonarqube-webapp ${WORKDIR}/sonarqube-webapp
+COPY ./sonarqube-webapp-addons ${WORKDIR}/sonarqube-webapp-addons
 
-WORKDIR /home/build
+WORKDIR ${WORKDIR}
 RUN apk add --no-cache bash
 RUN ./sonarqube-webapp-addons/setup.sh
 
-WORKDIR /home/build/sonarqube-webapp
+WORKDIR ${WORKDIR}/sonarqube-webapp
 RUN yarn install
 RUN yarn nx run sq-server:build
 
@@ -28,11 +29,10 @@ ARG PLUGIN_VERSION
 ARG WORKDIR
 
 COPY --from=builder --chown=sonarqube:root ${WORKDIR}/build/libs/sonarqube-community-branch-plugin-*.jar /opt/sonarqube/lib/community-branch-plugin/
-COPY --chown=sonarqube:root docker/community-branch-entrypoint.sh /opt/sonarqube/docker/community-branch-entrypoint.sh
-RUN chmod 755 /opt/sonarqube/docker/community-branch-entrypoint.sh
+COPY --chmod=755 docker/community-branch-entrypoint.sh /opt/sonarqube/docker/community-branch-entrypoint.sh
 
 RUN chmod -R 770 /opt/sonarqube/web && rm -rf /opt/sonarqube/web/*
-COPY --from=webapp-builder --chown=sonarqube:root /home/build/sonarqube-webapp/apps/sq-server/build/webapp /opt/sonarqube/web
+COPY --from=webapp-builder --chown=sonarqube:root ${WORKDIR}/sonarqube-webapp/apps/sq-server/build/webapp /opt/sonarqube/web
 RUN chmod -R 550 /opt/sonarqube/web
 
 ENV PLUGIN_VERSION=${PLUGIN_VERSION}
