@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Compose files, .env and the fixture paths are relative to the repository root.
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 # End-to-end release-candidate test for the Community Branch Plugin.
@@ -69,7 +68,6 @@ mkdir -p "$RESULTS_DIR"
 cleanup() {
   # Remove the test project's containers, networks and volumes so repeated/local
   # runs start clean. Scoped to COMPOSE_PROJECT_NAME, so other stacks are untouched.
-  # Never let a cleanup failure replace the test's own exit status.
   docker compose down -v --remove-orphans || echo "Docker Compose cleanup failed." >&2
 }
 

@@ -29,8 +29,6 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same pull request supersedes the running integration test.
-# Runs called from build.yml gate releases, so each gets its own group.
 concurrency:
   group: integration-test-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true

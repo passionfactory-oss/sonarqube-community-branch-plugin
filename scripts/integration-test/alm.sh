@@ -11,7 +11,8 @@
 # the expected calls (summary, inline comments on the lines SonarQube reported
 # issues on, and a failed status).
 #
-# Relies on the caller's SONARQUBE_URL, SCANNER_SONARQUBE_URL, SCANNER_IMAGE, $token and wait_for_ce_task.
+# Relies on the caller's SONARQUBE_URL, SCANNER_SONARQUBE_URL, SCANNER_IMAGE,
+# COMPOSE_PROJECT_NAME, $token and wait_for_ce_task.
 
 FIXTURE_DIR="build/integration-test/fixture"
 ALM_DIR="build/integration-test/alm"
